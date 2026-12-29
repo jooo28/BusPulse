@@ -26,7 +26,7 @@ Please report privately through GitHub: **Security → Report a vulnerability**.
 - **Bus locations are public** while tracking is on, including 24 hours of history through the API. Pause a bus when the driver is off duty or takes the phone home.
 - **Rate limits need the visitor's real IP.** Check it in the admin panel under System after deploying, and adjust `TRUST_PROXY`.
 - **One admin account.** There are no separate users or roles, no second factor and no audit screen; admin actions are written to the server log.
-- **Old tokens:** the verify token `my_bus_bot_verify_token` from the original bot is public in the Git history. Do not use it. No real access token was found in the files or the history.
+- **Old tokens:** the verify token `my_bus_bot_verify_token` from the original bot has been public. Do not use it. No real access token was found in the files or in this repository's history.
 
 ## Review of this version
 

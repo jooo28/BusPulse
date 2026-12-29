@@ -1,6 +1,6 @@
 # Implementation report
 
-BUSPULSE 1.0.0. The project is prepared for deployment but **has not been deployed or pushed**, and no outside service was changed. It was built in its own folder; the original project was not touched.
+BUSPULSE 1.0.0. This report describes the project as it was before its first public release: at that point it **had not been deployed or pushed**, and no outside service had been changed. It was built in its own folder; the original project was not touched.
 
 ## What was built
 

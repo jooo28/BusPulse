@@ -2,7 +2,7 @@
 
 You need free accounts at GitHub, Neon, Render and Vercel. Set things up in this order, because each step uses an address from the one before.
 
-Nothing has been deployed for you. These files prepare the project; the steps below put it online.
+The files in this repository prepare the project; the steps below put your own copy online.
 
 ## Everything you have to set by hand
 
@@ -25,7 +25,7 @@ Render redeploys when `main` changes. BUSPULSE refuses to start without its sett
 
 1. Create the database (step 1).
 2. In Render, open the existing service → **Environment** and add `DATABASE_URL`, `ADMIN_PASSWORD` and `APP_SECRET`. Keep `PAGE_ACCESS_TOKEN`, `VERIFY_TOKEN` and `NODE_ENV=production`.
-3. If `VERIFY_TOKEN` is still `my_bus_bot_verify_token`, change it here and in Meta's webhook form. That value is public in this repository.
+3. If `VERIFY_TOKEN` is still `my_bus_bot_verify_token`, change it here and in Meta's webhook form. That value has been public.
 4. Push to `main`. The current build command (`npm install`) and start command (`node server.js`) still work. If settings are missing, the deploy fails and Render keeps the old version running.
 5. Open the admin panel, choose **Register bus**, and paste the new address into GPSLogger on the driver's phone. **Until you do this, the phone's old address gets `401` and the bus is not tracked.**
 

@@ -213,6 +213,7 @@ const en = {
     latitude: 'Use a number from −90 to 90',
     longitude: 'Use a number from −180 to 180',
     pair: 'Enter both coordinates, or neither',
+    aliases: 'Use up to 20 names of 40 characters or fewer',
     optional: 'optional',
   },
   admin: {
@@ -542,6 +543,7 @@ const bn: Messages = {
     latitude: '−৯০ থেকে ৯০-এর মধ্যে সংখ্যা দিন',
     longitude: '−১৮০ থেকে ১৮০-এর মধ্যে সংখ্যা দিন',
     pair: 'দুটি স্থানাঙ্কই দিন, অথবা দুটিই খালি রাখুন',
+    aliases: 'সর্বোচ্চ ২০টি নাম দিন, প্রতিটি ৪০ অক্ষরের মধ্যে',
     optional: 'ঐচ্ছিক',
   },
   admin: {

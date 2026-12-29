@@ -2,6 +2,10 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
+/** Enforced by the client: connection poolers such as Neon's can refuse a server-side statement_timeout. */
+const QUERY_TIMEOUT_MS = 30_000;
+const MIGRATION_TIMEOUT_MS = 10 * 60_000;
+
 const LOCAL_DATA_DIR = fileURLToPath(new URL('../.data', import.meta.url));
 
 /**
@@ -15,25 +19,29 @@ export async function createDatabase(url, logger) {
 }
 
 function createPostgres(connectionString, logger) {
-  const pool = new pg.Pool({ connectionString, max: 10, connectionTimeoutMillis: 10_000 });
+  const pool = new pg.Pool({
+    connectionString, max: 10, connectionTimeoutMillis: 10_000, query_timeout: QUERY_TIMEOUT_MS,
+  });
   // An idle connection dropped by the host must not crash the process.
   pool.on('error', (error) => logger?.error({ err: error }, 'idle database connection failed'));
 
   const transaction = async (work) => {
     const client = await pool.connect();
+    let brokenBy;
     try {
       await client.query('BEGIN');
       const result = await work({
         query: (text, params) => client.query(text, params),
-        exec: (sql) => client.query(sql),
+        exec: (sql) => client.query({ text: sql, query_timeout: MIGRATION_TIMEOUT_MS }),
       });
       await client.query('COMMIT');
       return result;
     } catch (error) {
-      await client.query('ROLLBACK').catch(() => {});
+      await client.query('ROLLBACK').catch((rollbackError) => { brokenBy = rollbackError; });
       throw error;
     } finally {
-      client.release();
+      // A connection that could not roll back is closed, not returned to the pool.
+      client.release(brokenBy);
     }
   };
 

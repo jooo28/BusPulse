@@ -1,6 +1,6 @@
 # Project audit
 
-Two audits: the starting point of BUSPULSE, checked against the source rather than the earlier reports, and the original bot below it.
+Two audits: the starting point of BUSPULSE, checked against the source rather than the earlier reports, and the original bot below it. This repository's history starts at the first public release, so commits named here belong to the earlier development history and cannot be opened here.
 
 ## Part 1: the platform before BUSPULSE
 

@@ -165,37 +165,17 @@ See [step 4 of the deployment guide](DEPLOYMENT_GUIDE.md#4-connect-facebook-mess
 | `list`, `সব বাস` | Every bus with its status |
 | Anything else | Short instructions |
 
-## Put it on GitHub
+## Source code and CI
 
-The project is a Git repository on the branch `feat/buspulse`, with the full original history. **Nothing has been pushed.**
+The code is at [github.com/jooo28/BusPulse](https://github.com/jooo28/BusPulse), on the branch `main`. Its history starts at the first public release; the earlier development history is not included.
 
-- **To your existing repository,** as a branch to review before merging:
+```bash
+git clone https://github.com/jooo28/BusPulse.git
+```
 
-  ```bash
-  git remote add origin https://github.com/YOUR-NAME/YOUR-REPOSITORY.git
-  ```
+GitHub runs `.github/workflows/ci.yml` on each push and pull request: every check and test. `.env` files are ignored by Git; check `git status` before you push.
 
-  ```bash
-  git push -u origin feat/buspulse
-  ```
-
-- **To a new, empty repository:** add it as `origin` in the same way, then make this branch its `main`:
-
-  ```bash
-  git push -u origin feat/buspulse:main
-  ```
-
-- **From the bundle:** `BUSPULSE-Git-History.bundle` is the whole repository in one file.
-
-  ```bash
-  git clone -b feat/buspulse BUSPULSE-Git-History.bundle BUSPULSE
-  ```
-
-  In that clone, `origin` is the bundle. Point it at GitHub with `git remote set-url origin https://github.com/YOUR-NAME/YOUR-REPOSITORY.git`.
-
-The ZIP file has no Git history. `.env` files are ignored by Git; check `git status` before every first push. GitHub then runs `.github/workflows/ci.yml`: every check and test, on each push and pull request. If the push is refused because of this file, your token needs the `workflow` permission.
-
-Merging to `main` makes an existing Render service redeploy. Read [Upgrading](DEPLOYMENT_GUIDE.md#upgrading-the-existing-render-service) first.
+Merging to `main` can make a connected Render service redeploy. Read [Upgrading](DEPLOYMENT_GUIDE.md#upgrading-the-existing-render-service) first.
 
 ## Deploy
 
@@ -224,4 +204,4 @@ Merging to `main` makes an existing Render service redeploy. Read [Upgrading](DE
 
 ## License and credits
 
-Free to use for personal and community projects. Built with [GPSLogger](https://github.com/mendhak/gpslogger), [OpenStreetMap](https://www.openstreetmap.org/copyright), [Nominatim](https://nominatim.org/), [OSRM](https://project-osrm.org/), [Leaflet](https://leafletjs.com/) and [Express](https://expressjs.com/).
+The code is released under the [MIT License](LICENSE). Map data, including the stored route, is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright). Built with [GPSLogger](https://github.com/mendhak/gpslogger), [OpenStreetMap](https://www.openstreetmap.org/copyright), [Nominatim](https://nominatim.org/), [OSRM](https://project-osrm.org/), [Leaflet](https://leafletjs.com/) and [Express](https://expressjs.com/).

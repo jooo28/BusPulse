@@ -1,6 +1,6 @@
 # Security audit
 
-Audit of BUSPULSE at commit `bb25be1`, 29 December 2026, with the fixes made on top of it.
+Audit of BUSPULSE at commit `bb25be1`, 29 December 2026, with the fixes made on top of it. This repository's history starts at the first public release, so commits named here belong to the earlier development history and cannot be opened here.
 
 **Result:** no hardcoded production credential was found, and none is exposed to the web app. The flagged names were false positives. The audit did find six real weaknesses that the scans had not reported: one medium, five low. All six are fixed and covered by tests.
 

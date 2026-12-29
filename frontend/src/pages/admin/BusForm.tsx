@@ -5,6 +5,11 @@ import { useSettings } from '../../lib/settings';
 import type { AdminBus, AdminRoute, BusInput } from '../../lib/types';
 import { focusFirstError, SLUG, toSlug, useAction } from './shared';
 
+/** The same limits as the server's busFields in validation.js. */
+const MAX_ALIASES = 20;
+const MAX_ALIAS_LENGTH = 40;
+const toAliases = (text: string) => text.split(/[,،]/).map((alias) => alias.trim()).filter(Boolean);
+
 type Props = {
   bus: AdminBus | null;
   routes: AdminRoute[];
@@ -17,15 +22,18 @@ export function BusForm({ bus, routes, onSubmit, onClose }: Props) {
   const { error, code, isBusy, run } = useAction();
   const [name, setName] = useState(bus?.name ?? '');
   const [customId, setCustomId] = useState<string | null>(null);
+  const [aliasText, setAliasText] = useState(bus?.aliases.join(', ') ?? '');
   const [wasSubmitted, setWasSubmitted] = useState(false);
   const id = bus?.id ?? customId ?? toSlug(name);
   const nameError = name.trim() ? undefined : t.form.required;
   const idError = bus || SLUG.test(id) ? undefined : t.form.slug;
+  const aliases = toAliases(aliasText);
+  const aliasError = aliases.length > MAX_ALIASES || aliases.some((alias) => alias.length > MAX_ALIAS_LENGTH) ? t.form.aliases : undefined;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setWasSubmitted(true);
-    if (nameError || idError) return focusFirstError(event.currentTarget);
+    if (nameError || idError || aliasError) return focusFirstError(event.currentTarget);
     const form = new FormData(event.currentTarget);
     const text = (key: string) => String(form.get(key) ?? '').trim();
     void run(() =>
@@ -33,7 +41,7 @@ export function BusForm({ bus, routes, onSubmit, onClose }: Props) {
         id,
         name: name.trim(),
         plate: text('plate') || null,
-        aliases: text('aliases').split(/[,،]/).map((alias) => alias.trim()).filter(Boolean),
+        aliases,
         routeId: text('routeId') || null,
         trackingEnabled: form.has('trackingEnabled'),
       }),
@@ -63,7 +71,7 @@ export function BusForm({ bus, routes, onSubmit, onClose }: Props) {
             <option value="">{t.admin.noRoute}</option>
             {routes.map((route) => <option key={route.id} value={route.id}>{route.name}</option>)}
           </SelectField>
-          <Field label={t.admin.aliases} isOptional hint={t.admin.aliasesHint} name="aliases" defaultValue={bus?.aliases.join(', ')} />
+          <Field label={t.admin.aliases} isOptional hint={t.admin.aliasesHint} error={wasSubmitted ? aliasError : undefined} value={aliasText} onChange={(event) => setAliasText(event.target.value)} />
           <div className="border-t border-line pt-4">
             <label className="flex min-h-8 items-center gap-2.5 font-semibold">
               <input type="checkbox" name="trackingEnabled" defaultChecked={bus?.trackingEnabled ?? true} aria-describedby="tracking-hint" className="size-4.5 accent-cobalt" />
