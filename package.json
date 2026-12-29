@@ -1,0 +1,34 @@
+{
+  "name": "buspulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BUSPULSE: live bus tracking for Bangladesh. GPS receiver, web app and Facebook Messenger bot",
+  "main": "server.js",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "dev": "concurrently -n api,web -c green,yellow \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck -w frontend",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "test:e2e": "playwright test",
+    "db:migrate": "npm run migrate -w backend",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.78.0"
+  }
+}

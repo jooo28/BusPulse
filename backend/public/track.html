@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live bus location | BUSPULSE</title>
+<link rel="stylesheet" href="/track-assets/track.css">
+</head>
+<body>
+<header class="header">
+  <p class="brand">BUSPULSE</p>
+  <p class="tagline">EVERY BUS. EVERY MOMENT.</p>
+  <h1 id="bus-name">Bus</h1>
+  <p class="status-bar"><span class="dot" id="dot"></span><span id="status-text">Connecting...</span></p>
+</header>
+<main class="content">
+  <p class="label">Current location</p>
+  <p class="place-name loading" id="place-name">Loading...</p>
+  <p class="updated" id="updated"></p>
+  <dl class="grid">
+    <div><dt class="label">Speed (km/h)</dt><dd id="speed">--</dd></div>
+    <div><dt class="label">Minutes ago</dt><dd id="mins">--</dd></div>
+  </dl>
+  <a id="maps-btn" class="button primary" href="#" hidden>Open in Google Maps</a>
+  <button class="button" id="refresh"><span id="spinner" class="spinner" hidden></span>Refresh location</button>
+  <p class="label share-label">Share this link with passengers</p>
+  <p class="share-url" id="share-url"></p>
+</main>
+<script src="/track-assets/track.js"></script>
+</body>
+</html>

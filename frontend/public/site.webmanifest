@@ -1,0 +1,13 @@
+{
+  "name": "BUSPULSE",
+  "short_name": "BUSPULSE",
+  "description": "Every bus. Every moment. Live bus tracking for Bangladesh.",
+  "start_url": "/live",
+  "display": "standalone",
+  "background_color": "#131b38",
+  "theme_color": "#131b38",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

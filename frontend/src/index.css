@@ -1,0 +1,436 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/standard.css';
+@import '@fontsource-variable/anek-bangla/standard.css';
+@import 'leaflet/dist/leaflet.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * BUSPULSE design tokens. Documented in docs/BRAND_IDENTITY.md.
+ * One rule holds the palette together: signal lime means "heard from now".
+ * It marks live buses and the brand itself, and nothing else.
+ */
+:root {
+  color-scheme: light;
+  --page: #eef0f6;
+  --surface: #ffffff;
+  --sunken: #e3e7f1;
+  --line: #ced4e3;
+  --line-strong: #7a84a3;
+  --ink: #131b38;
+  --muted: #535d7c;
+  --midnight: #131b38;
+  --on-midnight: #b3bbd6;
+  --lime: #d2f34c;
+  --action: #131b38;
+  --action-hover: #2a3766;
+  --on-action: #ffffff;
+  --cobalt: #2f49dc;
+  --late: #a63f00;
+  --late-fill: #ffa05c;
+  --danger: #b1202c;
+  --danger-fill: #b1202c;
+  --danger-soft: #fce9ea;
+  --late-soft: #ffeddf;
+  --map: #dfe3ec;
+  --lift: 0 1px 2px rgb(19 27 56 / 0.16), 0 6px 20px rgb(19 27 56 / 0.16);
+}
+/* Night operations: layered navy rather than an inverted light theme. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0c1126;
+  --surface: #141b35;
+  --sunken: #1f2849;
+  --line: #2b365e;
+  --line-strong: #7784b3;
+  --ink: #e9ecf8;
+  --muted: #a5afd0;
+  --midnight: #070b1b;
+  --on-midnight: #a5afd0;
+  --action: #e9ecf8;
+  --action-hover: #ffffff;
+  --on-action: #0c1126;
+  --cobalt: #8d9dff;
+  --late: #ffb581;
+  --danger: #ffa3a8;
+  --danger-fill: #c3323e;
+  --danger-soft: #3b1a2b;
+  --late-soft: #35242c;
+  --map: #232f5e;
+  --lift: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* Not inline: the Bangla scale below overrides these. */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.2rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.45rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6rem;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.2rem;
+  --text-3xl: 2.75rem;
+  --text-3xl--line-height: 2.85rem;
+}
+@theme inline {
+  --font-sans: 'Archivo Variable', 'Anek Bangla Variable', system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-midnight: var(--midnight);
+  --color-on-midnight: var(--on-midnight);
+  --color-lime: var(--lime);
+  --color-navy: #131b38;
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-cobalt: var(--cobalt);
+  --color-late: var(--late);
+  --color-late-soft: var(--late-soft);
+  --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-danger-soft: var(--danger-soft);
+  --color-map: var(--map);
+  --shadow-lift: var(--lift);
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-variant-numeric: tabular-nums;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* Anek Bangla sits smaller and taller than Archivo: more leading, no tightening. */
+  html[lang='bn'] {
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: 1.15rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.4rem;
+    --text-base: 1rem;
+    --text-base--line-height: 1.6rem;
+    --text-lg--line-height: 1.8rem;
+    --text-xl--line-height: 2.1rem;
+    --text-2xl--line-height: 2.75rem;
+    --text-3xl--line-height: 3.7rem;
+  }
+  html[lang='bn'] :is(h1, h2, h3) {
+    letter-spacing: 0;
+    font-stretch: 100%;
+  }
+  button:not(:disabled),
+  label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--cobalt);
+    color: var(--surface);
+  }
+  :focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+  .on-midnight :focus-visible {
+    outline-color: #fff;
+  }
+  dialog::backdrop {
+    background: rgb(7 11 27 / 0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.4vw, 3rem);
+}
+/* Lines full-width sections up with the content column on very wide screens. */
+@utility gutter-left {
+  padding-left: calc(max(0px, (100vw - 5.5rem - 84rem) / 2) + clamp(1rem, 3.4vw, 3rem));
+}
+@utility gutter-right {
+  padding-right: calc(max(0px, (100vw - 5.5rem - 84rem) / 2) + clamp(1rem, 3.4vw, 3rem));
+}
+/* The brand voice: Archivo at its widest and heaviest. */
+@utility display {
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+}
+/* Data set narrow, so a row of figures reads as one line. */
+@utility narrow {
+  font-stretch: 86%;
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+@keyframes panel-in {
+  from {
+    transform: translateY(0.75rem);
+    opacity: 0;
+  }
+}
+/* The loading state: the pulse runs through the mark. */
+@keyframes mark-pulse {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(var(--open));
+  }
+}
+.mark-loading path {
+  --open: 1px;
+  animation: mark-pulse 1.1s ease-in-out infinite;
+}
+.mark-loading path:first-child {
+  --open: -2px;
+}
+/* Bangla numerals lose their shape when stretched like the Latin display type. */
+.display:lang(bn) {
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+@keyframes fix-received {
+  from {
+    transform: scale(0.7);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Map ------------------------------------------------------------------- */
+.leaflet-container {
+  background: var(--map);
+  font: inherit;
+}
+.leaflet-tile-pane {
+  filter: saturate(0.55) contrast(0.96) brightness(1.03);
+}
+[data-theme='dark'] .leaflet-tile-pane {
+  /* Inverted streets let the navy below shine through. */
+  filter: grayscale(1) invert(1) brightness(1.35);
+  opacity: 0.58;
+}
+.leaflet-container .leaflet-control-attribution {
+  padding: 1px 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.leaflet-control-scale-line {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--ink);
+  font-size: 11px;
+  text-shadow: none;
+}
+.leaflet-tooltip {
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+  box-shadow: none;
+}
+.leaflet-tooltip::before {
+  display: none;
+}
+
+/*
+ * Stops. The start is a solid disc, a stop is a small ring, the destination is
+ * a square: shape tells them apart, not colour.
+ */
+.stop-mark {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--cobalt);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.stop-mark[data-kind='start'] {
+  width: 16px;
+  height: 16px;
+  background: var(--cobalt);
+}
+.stop-mark[data-kind='end'] {
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--ink);
+  border-radius: 1px;
+}
+.route-stop {
+  position: absolute;
+}
+.route-stop > .stop-mark {
+  position: absolute;
+  translate: -50% -50%;
+  outline: 2px solid var(--surface);
+}
+.route-stop-label {
+  position: absolute;
+  visibility: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  /* A halo instead of a box, as on printed route maps. */
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--surface);
+}
+.route-stop:not([data-kind='stop']) .route-stop-label {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/*
+ * A bus is a puck on its exact GPS point, pointing the way it moves. Status is
+ * shown by fill and by edge: solid lime, dashed orange, or hollow.
+ */
+.bus-pin {
+  position: absolute;
+  --puck: var(--lime);
+  --edge: #131b38;
+}
+.bus-pin-puck,
+.bus-pin-ping {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--puck);
+}
+.bus-pin-puck {
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--edge);
+  box-shadow: 0 0 0 2px #fff;
+}
+.bus-pin-puck::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--edge);
+}
+.bus-pin[data-moving='true'] .bus-pin-puck::before {
+  width: 13px;
+  height: 14px;
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.bus-pin-ping {
+  opacity: 0;
+}
+.bus-pin-ping[data-active] {
+  animation: fix-received 900ms ease-out;
+}
+.bus-pin-tag {
+  position: absolute;
+  bottom: 12px;
+  left: 9px;
+  width: max-content;
+  max-width: 11rem;
+  overflow: hidden;
+  padding: 2px 8px;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: 2px;
+  background: #131b38;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-stretch: 92%;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bus-pin[data-status='stale'] {
+  --puck: #ffa05c;
+}
+.bus-pin[data-status='stale'] .bus-pin-puck {
+  border-style: dashed;
+}
+.bus-pin[data-status='offline'] {
+  --puck: #ffffff;
+  --edge: #5b6586;
+}
+.bus-pin[data-status='offline'] .bus-pin-tag {
+  background: #fff;
+  color: #3f4866;
+  border-color: #5b6586;
+}
+.bus-pin[data-selected='true'] .bus-pin-puck {
+  scale: 1.3;
+}
+.bus-pin[data-selected='true'] .bus-pin-tag {
+  bottom: 16px;
+  left: 13px;
+  font-size: 15px;
+  line-height: 23px;
+}
+/* Many buses, zoomed out: pucks only, names on hover, focus or selection. */
+[data-crowded='true'] .leaflet-marker-icon:not(:hover, :focus-visible) .bus-pin:not([data-selected='true']) .bus-pin-tag {
+  display: none;
+}
+.leaflet-marker-icon:focus-visible {
+  outline: none;
+}
+.leaflet-marker-icon:focus-visible .bus-pin-puck {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+}
+[data-picking='true'] .leaflet-container {
+  cursor: crosshair;
+}
