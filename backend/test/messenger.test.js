@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import { interpretMessage } from '../src/services/messenger/intent.js';
+import { listReply } from '../src/services/messenger/replies.js';
 import { APP_SECRET, startTestServer, VERIFY_TOKEN, waitFor } from './helpers.js';
 
 const bus = (id, name, extra = {}) => ({ id, name, plate: null, aliases: [], ...extra });
@@ -49,6 +50,27 @@ describe('message understanding', () => {
     assert.deepEqual(describeIntent('narsingdi express', fleet), ['ce-1', 'ce-2']);
     assert.deepEqual(describeIntent('where is the bus', fleet), everyone);
     assert.deepEqual(describeIntent('সব বাস', fleet), everyone);
+  });
+});
+
+describe('a list of buses', () => {
+  const buses = (count) => Array.from({ length: count }, (_, index) => bus(`b${index}`, `Bus ${index}`));
+  const reply = (count, lang) => listReply(buses(count), lang, () => 'online');
+
+  it('says how many buses do not fit, in both languages', () => {
+    assert.match(reply(15, 'en').text, /2 more not shown\. Type a bus name/);
+    assert.match(reply(15, 'bn').text, /আরও ২টি বাস আছে/);
+    assert.equal(reply(15, 'en').quick_replies.length, 13);
+  });
+
+  it('says nothing extra when every bus fits', () => {
+    assert.doesNotMatch(reply(13, 'en').text, /more/);
+    assert.equal(reply(13, 'en').quick_replies.length, 13);
+  });
+
+  it("stays within Meta's 2000 characters with the longest names", () => {
+    const long = buses(200).map((item) => ({ ...item, name: 'x'.repeat(80) }));
+    for (const lang of ['en', 'bn']) assert.ok(listReply(long, lang, () => 'stale').text.length <= 2000);
   });
 });
 
@@ -145,6 +167,42 @@ describe('Messenger webhook', () => {
     await waitFor(() => replies().length >= before + 2, 'two replies');
     await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(replies().length, before + 2);
+  });
+
+  it('answers a picture, sticker or voice message with the instructions', async () => {
+    for (const type of ['image', 'audio']) {
+      const { text } = await ask({ sender: { id: 'user-1' }, message: { mid: `file-${type}`, attachments: [{ type, payload: { url: 'https://example.com/file' } }] } });
+      assert.match(text, /Type "location"/);
+      assert.match(text, /লোকেশন/, 'the language is unknown, so both are there');
+    }
+    const sticker = { mid: 'sticker', sticker_id: 369239263222822, attachments: [{ type: 'image', payload: { sticker_id: 369239263222822 } }] };
+    assert.match((await ask({ sender: { id: 'user-1' }, message: sticker })).text, /Type "location"/);
+
+    const count = replies().length;
+    const echo = { sender: { id: 'page' }, message: { mid: 'echo', is_echo: true, attachments: [{ type: 'image' }] } };
+    await post(page(echo, { sender: { id: 'user-1' }, message: { mid: 'empty', attachments: [] } }));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(replies().length, count);
+  });
+
+  it('tries once more when Meta fails or drops the connection', async () => {
+    for (const failure of [500, 'disconnect']) {
+      const count = replies().length;
+      server.stub.behaviour.graphFailures = [failure];
+      await post(page(messageEvent('help')));
+      await waitFor(() => replies().length === count + 2, 'a second try');
+      assert.deepEqual(replies().at(-1), replies().at(-2));
+    }
+  });
+
+  it('gives up after the second failure, and does not repeat a refused message', async () => {
+    for (const [failures, tries] of [[[503, 503], 2], [[400], 1]]) {
+      const count = replies().length;
+      server.stub.behaviour.graphFailures = failures;
+      await post(page(messageEvent('help')));
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      assert.equal(replies().length, count + tries);
+    }
   });
 
   it('apologises usefully when the database fails', async () => {

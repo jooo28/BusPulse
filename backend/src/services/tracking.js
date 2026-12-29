@@ -37,12 +37,12 @@ export function createTracking({ config, buses, routes, positions, sessions, fee
       // A phone clock running fast must not make a location look fresh for longer.
       const recordedAt = fix.recordedAt && fix.recordedAt < receivedAt ? fix.recordedAt : receivedAt;
       const before = await buses.find(busId);
-      const isLatest = await positions.record(busId, { ...fix, recordedAt, receivedAt });
+      const { isStored, isLatest } = await positions.record(busId, { ...fix, recordedAt, receivedAt });
       if (isLatest) {
         await updateDirection(before, fix, recordedAt);
         await publishBus(busId);
       }
-      return { isLatest, recordedAt };
+      return { isStored, isLatest, recordedAt };
     },
     startCleanup() {
       const run = async () => {

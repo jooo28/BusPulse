@@ -163,7 +163,7 @@ See [step 4 of the deployment guide](DEPLOYMENT_GUIDE.md#4-connect-facebook-mess
 | `location`, `where`, `bus`, `কোথায়`, `লোকেশন`, `বাস` | The bus, or a choice when there are several |
 | A bus name, plate, other name or destination | That bus |
 | `list`, `সব বাস` | Every bus with its status |
-| Anything else | Short instructions |
+| Anything else, including a picture, sticker or voice message | Short instructions |
 
 ## Source code and CI
 
@@ -187,6 +187,7 @@ Merging to `main` can make a connected Render service redeploy. Read [Upgrading]
 |---|---|
 | Server stops with "Invalid environment configuration" | The lines below it name each variable to fix |
 | GPSLogger gets `401` | The key is missing or was replaced. Create a new one in the admin panel |
+| GPSLogger works, but the bus does not move | The phone's accuracy is worse than 500 metres, often indoors. Allow **precise** location for GPSLogger |
 | GPSLogger gets `403` | Tracking is paused for that bus, or the key belongs to another bus |
 | Bus shows "Delayed" or "Offline" while driving | Check mobile data, battery optimisation and that logging is running |
 | Web app says it could not load bus locations | Render's free server sleeps after 15 quiet minutes and takes about a minute to wake |

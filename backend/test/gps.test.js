@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
+import { createPositionRepository } from '../src/repositories/positions.js';
 import { startTestServer } from './helpers.js';
 
 describe('GPS endpoint', () => {
@@ -102,6 +103,63 @@ describe('GPS endpoint', () => {
     assert.equal((await send({ lat: '23', lng: '91', key: otherKey })).status, 403);
     assert.equal((await server.request('/api/buses/bus-two')).status, 404);
     assert.equal((await server.request('/api/buses/bus-two/history')).status, 404);
+  });
+
+  it('never publishes what a phone recorded during a pause, even when it is resent later', async () => {
+    const phoneKey = await server.addBus(token, { id: 'bus-home', name: 'Bus Home' });
+    const setTracking = (trackingEnabled) =>
+      server.request('/api/admin/buses/bus-home', { method: 'PUT', token, body: { name: 'Bus Home', trackingEnabled } });
+    const fixAt = (lat, time) => send({ lat, lng: '90.5', time: new Date(time).toISOString(), key: phoneKey });
+    const shown = async () => (await server.request('/api/buses/bus-home/history')).body.points.map((point) => point.lat);
+
+    await fixAt('23.1', Date.now() - 60_000);
+    await setTracking(false);
+    const duringPause = Date.now();
+    assert.equal((await fixAt('23.2', duringPause)).status, 403);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await setTracking(true);
+
+    const resent = await fixAt('23.2', duringPause);
+    assert.equal(resent.status, 200, 'a success, so that GPSLogger stops resending');
+    assert.deepEqual(resent.body, { status: 'ignored', bus: 'bus-home', latest: false, reason: 'recorded_while_paused' });
+    const { rows } = await server.db.query("SELECT lat FROM positions WHERE bus_id = 'bus-home'");
+    assert.deepEqual(rows.map((row) => row.lat), [23.1], 'not even stored');
+    assert.equal((await server.request('/api/buses/bus-home')).body.location.lat, 23.1);
+
+    await setTracking(true); // Saving other details is not a new start.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const afterResume = Date.now();
+    await setTracking(true);
+    assert.equal((await fixAt('23.3', afterResume)).body.latest, true);
+    assert.deepEqual(await shown(), [23.1, 23.3]);
+  });
+
+  it('refuses a location that was let in just before the pause took effect', async () => {
+    const positions = createPositionRepository(server.db);
+    const fix = { lat: 23, lng: 90, speedKmh: null, heading: null, accuracyM: null, battery: null, recordedAt: new Date(), receivedAt: new Date() };
+    await server.addBus(token, { id: 'bus-off', name: 'Bus Off', trackingEnabled: false });
+    assert.deepEqual(await positions.record('bus-off', fix), { isStored: false, isLatest: false });
+    assert.deepEqual(await positions.record('bus-deleted', fix), { isStored: false, isLatest: false });
+  });
+
+  it('stores a very inaccurate location without showing it as the place of the bus', async () => {
+    const phoneKey = await server.addBus(token, { id: 'bus-vague', name: 'Bus Vague' });
+    const at = (secondsAgo) => new Date(Date.now() - secondsAgo * 1000).toISOString();
+    const vague = await send({ lat: '24.5', lng: '91.5', acc: '3000', time: at(40), key: phoneKey });
+    assert.deepEqual([vague.status, vague.body.status, vague.body.latest], [200, 'ok', false]);
+    assert.equal((await server.request('/api/buses/bus-vague')).body.status, 'waiting', 'no place is better than a wrong one');
+
+    assert.equal((await send({ lat: '23.1', lng: '90.1', acc: '500', time: at(30), key: phoneKey })).body.latest, true, 'the limit itself is accepted');
+    assert.equal((await send({ lat: '24.5', lng: '91.5', acc: '500.1', time: at(20), key: phoneKey })).body.latest, false);
+    assert.equal((await server.request('/api/buses/bus-vague')).body.location.lat, 23.1);
+    assert.equal((await send({ lat: '23.2', lng: '90.2', time: at(10), key: phoneKey })).body.latest, true, 'accuracy is optional');
+
+    const { points } = (await server.request('/api/buses/bus-vague/history')).body;
+    assert.deepEqual(points.map((point) => point.lat), [23.1, 23.2], 'the trail does not jump');
+    const { recent } = (await server.request('/api/overview')).body;
+    assert.ok(recent.every((update) => update.lat !== 24.5));
+    const { rows } = await server.db.query("SELECT count(*)::int AS total FROM positions WHERE bus_id = 'bus-vague'");
+    assert.equal(rows[0].total, 4);
   });
 
   it('stops accepting a replaced key at once', async () => {

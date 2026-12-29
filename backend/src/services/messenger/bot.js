@@ -3,8 +3,19 @@ import { detectLanguage, interpretMessage } from './intent.js';
 import { busReply, errorReply, helpReply, listReply } from './replies.js';
 
 const SEND_TIMEOUT_MS = 10_000;
+const RETRY_DELAY_MS = 1000;
 const REMEMBERED_MESSAGES = 1000;
 const BUS_PAYLOAD = /^BUS:(en|bn):([a-z0-9-]+)$/;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** One more try when Meta is unreachable or failing; a refusal (4xx) would only be refused again. */
+async function withOneRetry(request) {
+  const first = await request().catch(() => null);
+  if (first && first.status < 500) return first;
+  await wait(RETRY_DELAY_MS);
+  return request();
+}
 
 export function createMessengerBot({ config, buses, geocoder, trackingUrl, logger }) {
   const seenMessageIds = new Set();
@@ -24,12 +35,14 @@ export function createMessengerBot({ config, buses, geocoder, trackingUrl, logge
       return;
     }
     const query = new URLSearchParams({ access_token: config.PAGE_ACCESS_TOKEN });
-    const response = await fetch(`${config.GRAPH_API_BASE}/${config.GRAPH_API_VERSION}/me/messages?${query}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ recipient: { id: recipientId }, messaging_type: 'RESPONSE', message }),
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-    });
+    const response = await withOneRetry(() =>
+      fetch(`${config.GRAPH_API_BASE}/${config.GRAPH_API_VERSION}/me/messages?${query}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipient: { id: recipientId }, messaging_type: 'RESPONSE', message }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      }),
+    );
     if (!response.ok) {
       const { error } = await response.json().catch(() => ({}));
       // An error about the token may quote it.
@@ -66,7 +79,9 @@ export function createMessengerBot({ config, buses, geocoder, trackingUrl, logge
       if (!senderId || message?.is_echo) return;
       const text = message?.text;
       const payload = message?.quick_reply?.payload ?? postback?.payload;
-      if (typeof text !== 'string' && !payload) return;
+      // Pictures, stickers and voice messages have no text; they get the instructions.
+      const hasAttachment = Array.isArray(message?.attachments) && message.attachments.length > 0;
+      if (typeof text !== 'string' && !payload && !hasAttachment) return;
       if (isRepeat(message?.mid ?? postback?.mid)) return;
 
       const lang = BUS_PAYLOAD.exec(payload ?? '')?.[1] ?? detectLanguage(text ?? '');

@@ -23,7 +23,7 @@ Please report privately through GitHub: **Security → Report a vulnerability**.
 
 - **The key is in the GPSLogger address.** That is the simplest option on the phone, and HTTPS protects it on the way, but anyone who sees the address can post for that bus. If a phone is lost, replace the key. GPSLogger can also send it as a header or with Basic authentication.
 - **The admin token is kept in `sessionStorage`.** The web app and API are on different domains, where browsers block cookies. A script injected into the page could read it; the Content-Security-Policy is there to prevent that.
-- **Bus locations are public** while tracking is on, including 24 hours of history through the API. Pause a bus when the driver is off duty or takes the phone home.
+- **Bus locations are public** while tracking is on, including 24 hours of history through the API. Pause a bus when the driver is off duty or takes the phone home. What the phone records during a pause is not published later either: after you resume, anything recorded before that moment is discarded.
 - **Rate limits need the visitor's real IP.** Check it in the admin panel under System after deploying, and adjust `TRUST_PROXY`.
 - **One admin account.** There are no separate users or roles, no second factor and no audit screen; admin actions are written to the server log.
 - **Old tokens:** the verify token `my_bus_bot_verify_token` from the original bot has been public. Do not use it. No real access token was found in the files or in this repository's history.

@@ -36,8 +36,12 @@ export function createGpsRouter({ buses, tracking, limits, stats }) {
       throw new HttpError(403, 'tracking_paused', 'Tracking is paused for this bus');
     }
     const saved = await tracking.record(req.device.id, fix);
+    if (!saved.isStored) {
+      // A success status, because GPSLogger would keep resending after an error.
+      return res.json({ status: 'ignored', bus: req.device.id, latest: false, reason: 'recorded_while_paused' });
+    }
     stats.gpsAccepted += 1;
-    res.json({
+    return res.json({
       status: 'ok',
       bus: req.device.id,
       latest: saved.isLatest,

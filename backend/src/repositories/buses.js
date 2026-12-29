@@ -37,6 +37,7 @@ export function createBusRepository(db) {
     update: (id, bus) =>
       one(
         `UPDATE buses SET name = $2, plate = $3, aliases = $4, tracking_enabled = $6, updated_at = now(),
+           tracking_since = CASE WHEN $6 AND NOT tracking_enabled THEN now() ELSE tracking_since END,
            route_direction = CASE WHEN route_id IS NOT DISTINCT FROM $5 THEN route_direction END,
            route_anchor_metres = CASE WHEN route_id IS NOT DISTINCT FROM $5 THEN route_anchor_metres END,
            route_id = $5

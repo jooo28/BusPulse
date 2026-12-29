@@ -12,6 +12,7 @@ const TEXT = {
     noLocation: (name) => `⚠️ No location data yet for ${name}. The driver's phone has not sent one.`,
     noBuses: '⚠️ No buses are being tracked right now.',
     choose: '🚌 Which bus? Tap one, or type its name.',
+    more: (count) => `➕ ${count} more not shown. Type a bus name to find it.`,
     track: (url) => `🗺️ Live map: ${url}`,
     help: '🚌 BUSPULSE\nEVERY BUS. EVERY MOMENT.\n\nType "location" to see where the bus is, or type a bus name.\nবাসের অবস্থান জানতে "লোকেশন" লিখুন।',
     error: '⚠️ I could not get the bus location. Please try again in a minute.',
@@ -26,6 +27,7 @@ const TEXT = {
     noLocation: (name) => `⚠️ ${name}-এর কোনো লোকেশন এখনো পাওয়া যায়নি।`,
     noBuses: '⚠️ এই মুহূর্তে কোনো বাস ট্র্যাক করা হচ্ছে না।',
     choose: '🚌 কোন বাস? নিচে চাপুন অথবা বাসের নাম লিখুন।',
+    more: (count) => `➕ আরও ${count}টি বাস আছে। খুঁজতে বাসের নাম লিখুন।`,
     track: (url) => `🗺️ লাইভ ম্যাপ: ${url}`,
     help: '🚌 BUSPULSE\nEVERY BUS. EVERY MOMENT.\n\nবাস কোথায় আছে জানতে "লোকেশন" অথবা বাসের নাম লিখুন।\nType "location" to see where the bus is.',
     error: '⚠️ বাসের লোকেশন আনা যায়নি। এক মিনিট পর আবার চেষ্টা করুন।',
@@ -62,6 +64,8 @@ export function listReply(buses, lang, statusOf) {
   if (buses.length === 0) return { text: t.noBuses };
   const shown = buses.slice(0, MAX_QUICK_REPLIES);
   const lines = shown.map((bus) => `${STATUS_ICON[statusOf(bus)]} ${bus.name} (${t.status[statusOf(bus)]})`);
+  const hidden = buses.length - shown.length;
+  if (hidden > 0) lines.push('', t.more(new Intl.NumberFormat(locale(lang)).format(hidden)));
   return {
     text: [t.choose, '', ...lines].join('\n'),
     quick_replies: shown.map((bus) => ({

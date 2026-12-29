@@ -32,7 +32,8 @@ function osrmAnswer(pathname) {
 /** Stands in for Nominatim, OSRM and the Graph API, which tests must never contact. */
 async function startExternalStub() {
   const calls = { nominatim: [], routing: [], graph: [] };
-  const behaviour = { nominatimStatus: 200, routingStatus: 200 };
+  /** graphFailures: one entry per coming Graph call, a status or 'disconnect'. */
+  const behaviour = { nominatimStatus: 200, routingStatus: 200, graphFailures: [] };
   const { server, url } = await listen(async (req, res) => {
     let body = '';
     for await (const chunk of req) body += chunk;
@@ -54,6 +55,9 @@ async function startExternalStub() {
       return res.end(JSON.stringify(osrmAnswer(target.pathname)));
     }
     calls.graph.push({ path: target.pathname, token: target.searchParams.get('access_token'), body: JSON.parse(body) });
+    const failure = behaviour.graphFailures.shift();
+    if (failure === 'disconnect') return req.socket.destroy();
+    res.statusCode = failure ?? 200;
     return res.end('{}');
   });
   return { calls, behaviour, url, close: () => server.close() };

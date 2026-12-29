@@ -38,7 +38,7 @@ Made for GPSLogger. `POST` accepts JSON or a form body.
 
 The key can also be sent as `Authorization: Bearer KEY`, `X-Device-Key: KEY`, or the password of HTTP Basic authentication.
 
-Unusable optional values are ignored so that the location is still saved. A fix older than the newest one is kept in the history but does not move the bus. A time in the future is treated as now.
+Unusable optional values are ignored so that the location is still saved. A fix older than the newest one is kept in the history but does not move the bus. A time in the future is treated as now. A fix with an accuracy worse than 500 metres is stored, but it does not move the bus and is left out of its history. A fix recorded before tracking was last resumed is not stored: the answer is `200` with `"status": "ignored"`, so that the phone does not send it again.
 
 ```json
 { "status": "ok", "bus": "narsingdi-express", "latest": true,

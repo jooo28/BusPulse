@@ -31,7 +31,7 @@ describe('configuration', () => {
 describe('migrations', () => {
   it('apply once and can be run again', async () => {
     const db = await createDatabase('memory://');
-    assert.deepEqual(await migrate(db), ['001_init.sql', '002_route_stops_and_paths.sql', '003_dhaka_narsingdi_route.sql']);
+    assert.deepEqual(await migrate(db), ['001_init.sql', '002_route_stops_and_paths.sql', '003_dhaka_narsingdi_route.sql', '004_tracking_since.sql']);
     assert.deepEqual(await migrate(db), []);
     await db.close();
   });
