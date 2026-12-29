@@ -20,7 +20,7 @@ services:
       - key: NODE_VERSION
         value: '22'
       - key: TRUST_PROXY
-        value: '1'
+        value: '3'
       # Render asks for these when the Blueprint is created.
       - key: DATABASE_URL
         sync: false
